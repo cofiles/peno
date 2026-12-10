@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Звонилка</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Roboto, sans-serif; background: #111418; color: #e8eaed; }
+  .app { max-width: 520px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 100vh; }
+  h1 { font-size: 22px; margin: 4px 0; }
+  .card { background: #1c2128; border-radius: 12px; padding: 12px; }
+  .my { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .my b { font-size: 26px; letter-spacing: 2px; }
+  .row { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 12px; border-radius: 10px; border: 1px solid #333a44; background: #0d1014; color: #e8eaed; font-size: 16px; }
+  button { padding: 12px 14px; border: 0; border-radius: 10px; background: #2d6cdf; color: #fff; font-size: 15px; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .red { background: #d93838; }
+  .green { background: #1e9e55; }
+  .gray { background: #3a414b; }
+  .rec-on { background: #d93838; }
+  #status { color: #9aa4b1; font-size: 14px; }
+  #incoming { display: none; align-items: center; justify-content: space-between; gap: 8px; background: #1e3a2a; }
+  #chat { flex: 1; min-height: 180px; max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .msg { padding: 8px 10px; border-radius: 10px; background: #262c35; max-width: 85%; word-wrap: break-word; }
+  .msg.me { align-self: flex-end; background: #2d6cdf; }
+  .msg.sys { align-self: center; background: none; color: #9aa4b1; font-size: 13px; }
+  .rec-item { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid #2a3038; }
+  .rec-item:first-child { border-top: 0; }
+  .rec-item a { color: #6fa3ff; font-size: 14px; }
+  audio.player { width: 100%; }
+  .muted { color: #9aa4b1; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Звонилка</h1>
+
+  <div class="card my">
+    <div>
+      <div class="muted">Твой номер</div>
+      <b id="myId">...</b>
+    </div>
+    <button class="gray" id="copyBtn">Копировать</button>
+  </div>
+
+  <div class="row">
+    <input id="friend" inputmode="numeric" placeholder="Номер собеседника">
+    <button class="green" id="callBtn">Позвонить</button>
+  </div>
+
+  <div class="row">
+    <button class="red" id="hangBtn" disabled style="flex:1">Сбросить</button>
+    <button class="gray" id="recBtn" disabled style="flex:1">● Запись</button>
+  </div>
+
+  <div id="status">Подключаюсь к серверу...</div>
+
+  <div class="card" id="incoming">
+    <span>Звонит <b id="incFrom"></b></span>
+    <span class="row">
+      <button class="green" id="acceptBtn">Ответить</button>
+      <button class="red" id="declineBtn">Отклонить</button>
+    </span>
+  </div>
+
+  <div class="card" id="chat"></div>
+
+  <div class="row">
+    <input id="msg" placeholder="Сообщение">
+    <button id="sendBtn">Отправить</button>
+  </div>
+
+  <div class="card">
+    <div class="muted">Записи</div>
+    <div id="records"><div class="muted">Пока нет</div></div>
+  </div>
+
+  <audio id="remote" autoplay playsinline></audio>
+</div>
+
+<script>
+const PREFIX = 'zvonilka-tm-';
+const $ = id => document.getElementById(id);
+
+let peer = null;
+let myNum = null;
+let localStream = null;
+let remoteStream = null;
+let call = null;
+let conn = null;
+let pending = null;
+let recorder = null;
+let chunks = [];
+let audioCtx = null;
+
+function rndId() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function saveId(v) { try { localStorage.setItem('zv_id', v); } catch (e) {} }
+try { myNum = localStorage.getItem('zv_id'); } catch (e) {}
+if (!myNum) { myNum = rndId(); saveId(myNum); }
+
+function setStatus(t) { $('status').textContent = t; }
+
+function addMsg(who, text) {
+  const d = document.createElement('div');
+  d.className = 'msg' + (who === 'me' ? ' me' : who === 'sys' ? ' sys' : '');
+  d.textContent = text;
+  $('chat').appendChild(d);
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+
+function initPeer() {
+  peer = new Peer(PREFIX + myNum);
+  peer.on('open', () => { $('myId').textContent = myNum; setStatus('Готов к звонку'); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') {
+      myNum = rndId(); saveId(myNum); peer.destroy(); initPeer(); return;
+    }
+    if (e.type === 'peer-unavailable') { setStatus('Собеседник не в сети или номер неверный'); endCall(true); return; }
+    setStatus('Ошибка: ' + e.type);
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+  peer.on('call', c => {
+    if (call) { c.close(); return; }
+    pending = c;
+    $('incFrom').textContent = c.peer.replace(PREFIX, '');
+    $('incoming').style.display = 'flex';
+  });
+  peer.on('connection', c => setupConn(c));
+}
+
+async function getMic() {
+  if (!localStream) {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+  }
+  return localStream;
+}
+
+function setupCall(c) {
+  call = c;
+  $('hangBtn').disabled = false;
+  $('callBtn').disabled = true;
+  c.on('stream', s => {
+    remoteStream = s;
+    $('remote').srcObject = s;
+    $('remote').play().catch(() => {});
+    setStatus('Идет разговор с ' + c.peer.replace(PREFIX, ''));
+    $('recBtn').disabled = false;
+  });
+  c.on('close', () => endCall());
+  c.on('error', () => endCall());
+}
+
+function setupConn(c) {
+  if (conn && conn !== c) conn.close();
+  conn = c;
+  c.on('open', () => addMsg('sys', 'Чат подключен'));
+  c.on('data', d => addMsg('them', String(d)));
+  c.on('close', () => { if (conn === c) conn = null; });
+}
+
+async function startCall() {
+  const num = $('friend').value.trim();
+  if (!num || call) return;
+  if (num === myNum) { setStatus('Это твой номер'); return; }
+  try { await getMic(); } catch (e) { setStatus('Нет доступа к микрофону'); return; }
+  setStatus('Звоню ' + num + '...');
+  setupCall(peer.call(PREFIX + num, localStream));
+  setupConn(peer.connect(PREFIX + num, { reliable: true }));
+}
+
+async function acceptCall() {
+  $('incoming').style.display = 'none';
+  if (!pending) return;
+  const c = pending; pending = null;
+  try { await getMic(); } catch (e) { setStatus('Нет доступа к микрофону'); c.close(); return; }
+  c.answer(localStream);
+  setupCall(c);
+}
+
+function declineCall() {
+  $('incoming').style.display = 'none';
+  if (pending) { pending.close(); pending = null; }
+}
+
+function endCall(silent) {
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  const wasActive = !!call;
+  if (call) { const c = call; call = null; c.close(); }
+  if (conn) { const c = conn; conn = null; c.close(); }
+  $('remote').srcObject = null;
+  remoteStream = null;
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  $('hangBtn').disabled = true;
+  $('recBtn').disabled = true;
+  $('callBtn').disabled = false;
+  if (wasActive && !silent) { setStatus('Звонок завершен'); addMsg('sys', 'Звонок завершен'); }
+}
+
+function pickMime() {
+  const list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  for (const m of list) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+
+function toggleRec() {
+  if (recorder && recorder.state !== 'inactive') { recorder.stop(); return; }
+  if (!localStream || !remoteStream) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const dest = audioCtx.createMediaStreamDestination();
+  audioCtx.createMediaStreamSource(localStream).connect(dest);
+  audioCtx.createMediaStreamSource(remoteStream).connect(dest);
+  const mime = pickMime();
+  try {
+    recorder = mime ? new MediaRecorder(dest.stream, { mimeType: mime }) : new MediaRecorder(dest.stream);
+  } catch (e) { addMsg('sys', 'Запись не поддерживается в этом браузере'); return; }
+  chunks = [];
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    $('recBtn').textContent = '● Запись';
+    $('recBtn').classList.remove('rec-on');
+    if (audioCtx) { audioCtx.close(); audioCtx = null; }
+    if (!chunks.length) return;
+    const type = recorder.mimeType || 'audio/webm';
+    const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+    saveRecord(new Blob(chunks, { type }), ext);
+  };
+  recorder.start(1000);
+  $('recBtn').textContent = '■ Стоп';
+  $('recBtn').classList.add('rec-on');
+  addMsg('sys', 'Запись началась');
+}
+
+function saveRecord(blob, ext) {
+  const now = new Date();
+  const p = n => String(n).padStart(2, '0');
+  const name = `call_${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}_${p(now.getHours())}-${p(now.getMinutes())}-${p(now.getSeconds())}.${ext}`;
+  const url = URL.createObjectURL(blob);
+  const box = $('records');
+  if (box.querySelector('.muted')) box.innerHTML = '';
+  const item = document.createElement('div');
+  item.className = 'rec-item';
+  const a = document.createElement('audio');
+  a.controls = true; a.src = url; a.className = 'player';
+  const link = document.createElement('a');
+  link.href = url; link.download = name; link.textContent = 'Скачать ' + name;
+  item.append(a, link);
+  box.prepend(item);
+  addMsg('sys', 'Запись готова, она внизу');
+}
+
+function sendMsg() {
+  const text = $('msg').value.trim();
+  if (!text) return;
+  if (!conn || !conn.open) { addMsg('sys', 'Нет соединения. Сначала позвони'); return; }
+  conn.send(text);
+  addMsg('me', text);
+  $('msg').value = '';
+}
+
+$('callBtn').onclick = startCall;
+$('hangBtn').onclick = () => endCall();
+$('recBtn').onclick = toggleRec;
+$('acceptBtn').onclick = acceptCall;
+$('declineBtn').onclick = declineCall;
+$('sendBtn').onclick = sendMsg;
+$('msg').addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+$('copyBtn').onclick = () => {
+  try { navigator.clipboard.writeText(myNum); $('copyBtn').textContent = 'Скопировано'; } catch (e) {}
+  setTimeout(() => { $('copyBtn').textContent = 'Копировать'; }, 1500);
+};
+
+initPeer();
+</script>
+</body>
+</html>
