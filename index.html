@@ -2,106 +2,142 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1417">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#070d1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Звонилка</title>
 <style>
 :root{
-  --bg:#0f1417;--panel:#171e22;--panel2:#1f282d;--line:#26313a;
-  --ink:#e9eef1;--mute:#8b989f;--acc:#25c26e;--acc2:#1f9e5a;--red:#e5484d;--blue:#3b82f6;--warn:#f0a020;
+  --bg:#070d1a;--card:#101a30;--card2:#16233f;--glass:rgba(12,20,38,.78);--line:rgba(120,160,230,.14);
+  --ink:#eaf1ff;--mute:#8797b8;--acc:#2f80ed;--acc2:#22c3ee;--grad:linear-gradient(135deg,#2f80ed,#22c3ee);
+  --red:#ef4f5c;--ok:#22c3ee;--warn:#f5b93a;--them:#16233f;--shadow:0 8px 30px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#eef3fb;--card:#ffffff;--card2:#e7eefa;--glass:rgba(255,255,255,.82);--line:rgba(30,70,140,.12);
+  --ink:#0f1b33;--mute:#5d6d8a;--them:#ffffff;--shadow:0 8px 30px rgba(30,60,120,.12);color-scheme:light}
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(900px 500px at 90% -10%,rgba(34,195,238,.16),transparent 60%),radial-gradient(800px 500px at -10% 0%,rgba(47,128,237,.18),transparent 60%),var(--bg);background-attachment:fixed}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
 input,textarea{font:inherit;color:var(--ink)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
-#app{max-width:560px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
-.title{font-size:22px;font-weight:700}
+#app{max-width:600px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+.title{font-size:24px;font-weight:800;letter-spacing:-.3px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .net{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
-.dot.on{background:var(--acc)}.dot.off{background:var(--red)}
-.pill{background:var(--panel2);padding:8px 12px;border-radius:20px;font-size:14px;color:var(--mute)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.off{background:var(--red)}
+.pill{background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:20px;font-size:14px;color:var(--mute)}
 .pill b{color:var(--ink);letter-spacing:1px}
-#activeBar{margin:0 12px 8px;padding:10px 14px;border-radius:12px;background:var(--acc2);display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+#activeBar{margin:0 12px 8px;padding:11px 16px;border-radius:14px;background:var(--grad);color:#fff;display:flex;justify-content:space-between;font-size:14px;font-weight:700;box-shadow:var(--shadow)}
 main{flex:1;overflow-y:auto;padding:0 12px 12px}
-.view{display:none}.view.on{display:block}
+.view{display:none;animation:fade .2s}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .bar{display:flex;gap:8px;margin:4px 0 10px}
-.inp{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:16px;outline:none}
-.inp:focus{border-color:var(--acc)}
-.sq{width:46px;height:46px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none;color:#fff}
-.list{display:flex;flex-direction:column}
-.row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px}
-.row:active{background:var(--panel)}
-.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
+.inp{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px;outline:none}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(47,128,237,.2)}
+.sq{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;flex:none;color:#fff;box-shadow:0 4px 14px rgba(47,128,237,.35)}
+.list{display:flex;flex-direction:column;gap:2px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:14px;cursor:pointer}
+.row:active{background:var(--card)}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none;position:relative}
+.av.online::after{content:"";position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--bg)}
 .rb{flex:1;overflow:hidden}
-.rn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rn{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rs{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rs.miss{color:var(--red)}
-.rt{font-size:12px;color:var(--mute);text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.badge{background:var(--acc);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;font-weight:700}
+.rs.miss{color:var(--red)}.rs.typ{color:var(--acc2)}
+.rt{font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.badge{background:var(--grad);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;font-weight:700}
 .ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--acc);flex:none}
-.ib:active{background:var(--panel2)}
+.ib:active{background:var(--card2)}
 .empty{color:var(--mute);text-align:center;padding:48px 20px;font-size:15px}
-.sec{font-size:13px;color:var(--mute);margin:16px 6px 6px}
-.card{background:var(--panel);border-radius:14px;padding:14px;margin-bottom:10px}
-.big{font-size:32px;font-weight:700;letter-spacing:3px}
-.btn{padding:12px 16px;border-radius:12px;background:var(--panel2);font-weight:600;font-size:15px}
-.btn.acc{background:var(--acc);color:#fff}.btn.red{background:var(--red);color:#fff}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px}
+.big{font-size:34px;font-weight:800;letter-spacing:4px}
+.btn{padding:12px 16px;border-radius:14px;background:var(--card2);font-weight:650;font-size:15px}
+.btn.acc{background:var(--grad);color:#fff}.btn.red{background:var(--red);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .hint{font-size:14px;color:var(--mute);line-height:1.5}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
-.tab{padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);position:relative}
+.hint ol{margin:8px 0 0;padding-left:20px}
+code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:13px;overflow-wrap:anywhere}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tg{width:50px;height:30px;border-radius:15px;background:var(--card2);position:relative;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg.on{background:var(--grad)}.tg.on::after{transform:translateX(20px)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding-bottom:env(safe-area-inset-bottom)}
+.tab{padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);position:relative}
 .tab.on{color:var(--acc)}
 .tab .badge{position:absolute;top:4px;left:55%}
-.rec-row{flex-wrap:wrap}
-.rec-row audio{width:100%;height:40px}
+.rec-row{flex-wrap:wrap}.rec-row audio{width:100%;height:40px}
 /* чат */
-.screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:10}
-.screen>div{width:100%;max-width:560px;margin:0 auto}
-.chead{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:10;animation:slide .22s}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.screen>*{width:100%;max-width:600px;margin-inline:auto}
+.chead{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 8px 10px;border-bottom:1px solid var(--line);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .chead .av{width:40px;height:40px;font-size:16px}
-.chead .ib{color:var(--ink)}
-.chead .ib.g{color:var(--acc)}
-.unsaved{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--panel2);font-size:14px;color:var(--mute)}
-.unsaved button{color:var(--acc);font-weight:600}
+.chead .ib{color:var(--ink)}.chead .ib.g{color:var(--acc)}
+.unsaved{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--card);font-size:14px;color:var(--mute)}
+.unsaved button{color:var(--acc);font-weight:650}
 #msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
-.m{max-width:80%;padding:8px 12px 6px;border-radius:16px;background:var(--panel2);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
-.m.me{align-self:flex-end;background:#1c5f3d;border-bottom-right-radius:4px}
-.m.them{border-bottom-left-radius:4px}
-.m .mt{font-size:11px;color:#a7b6bd;text-align:right;margin-top:2px}
-.m.fail .mt{color:#ff9a9d;cursor:pointer}
-.m.sys{align-self:center;background:none;color:var(--mute);font-size:13px;padding:4px}
-.comp{display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
-.comp textarea{flex:1;resize:none;max-height:120px;padding:11px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);outline:none;font-size:16px}
+.m{max-width:80%;padding:8px 12px 6px;border-radius:18px;background:var(--them);border:1px solid var(--line);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;transition:box-shadow .3s}
+.m.me{align-self:flex-end;background:linear-gradient(135deg,#2a6fdc,#1ea4d8);color:#fff;border:0;border-bottom-right-radius:6px}
+.m.them{border-bottom-left-radius:6px}
+.m .mt{font-size:11px;opacity:.7;text-align:right;margin-top:2px}
+.m.fail .mt{color:#ffb3b8;opacity:1}
+.m.sys{align-self:center;background:none;border:0;color:var(--mute);font-size:13px;padding:4px;cursor:default}
+.m.hl{box-shadow:0 0 0 3px var(--acc2)}
+.q{border-left:3px solid var(--acc2);padding:2px 8px;margin:2px 0 6px;font-size:13px;opacity:.85;border-radius:4px;background:rgba(0,0,0,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q b{display:block;font-size:12px}
+.ctx{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);background:var(--card)}
+.ctx .rb{border-left:3px solid var(--acc);padding-left:8px}
+.ctx .rn{font-size:13px;color:var(--acc)}
+.comp{display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.comp textarea{flex:1;resize:none;max-height:120px;padding:11px 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);outline:none;font-size:16px}
 .comp .sq{border-radius:50%}
 /* звонок */
-.ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(60px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 30%,#1d3a2c,#0b0f11 70%)}
-.ov .who{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.ov .av{width:110px;height:110px;font-size:44px}
-.ov .nm{font-size:28px;font-weight:700}
-.ov .st{color:#b5c3c9;font-size:16px;font-variant-numeric:tabular-nums}
-.ring .av{animation:pulse 1.6s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,194,110,.5)}100%{box-shadow:0 0 0 28px rgba(37,194,110,0)}}
-.ctrl{display:grid;grid-template-columns:repeat(4,auto);gap:22px;justify-content:center}
-.cb{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#c9d4d8}
-.cb span.c{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
-.cb.on span.c{background:#fff;color:#111}
-.cb.recon span.c{background:var(--red);color:#fff}
-.cb.red span.c{background:var(--red);color:#fff}
-.cb.green span.c{background:var(--acc);color:#fff}
-.cb:disabled{opacity:.35}
+.ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(48px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 25%,#1b3f7a,#0a1730 55%,#050a14);color:#fff;animation:fade .2s}
+.who{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
+.who .av{width:116px;height:116px;font-size:46px;box-shadow:0 0 0 6px rgba(255,255,255,.06)}
+.nm{font-size:28px;font-weight:750}
+.st{color:#b9c9e8;font-size:16px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:100%;max-width:360px}
+.gp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px}
+.gp .av{width:84px;height:84px;font-size:32px}
+.gp small{color:#9fb3d6}
+.ring .who .av,.gp.calling .av{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,195,238,.55)}100%{box-shadow:0 0 0 30px rgba(34,195,238,0)}}
+.ql{display:flex;align-items:center;gap:8px;font-size:13px;color:#b9c9e8}
+.bars{display:flex;align-items:flex-end;gap:2px;height:14px}
+.bars i{width:4px;background:rgba(255,255,255,.25);border-radius:1px}
+.bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:9px}.bars i:nth-child(3){height:14px}
+.bars.q3 i{background:#34d399}.bars.q2 i:nth-child(-n+2){background:#f5b93a}.bars.q1 i:nth-child(1){background:#ef4f5c}
+.ctrl{display:grid;grid-template-columns:repeat(3,auto);gap:18px 30px;justify-content:center}
+.cb{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;color:#cdd9f0}
+.cb .c{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;backdrop-filter:blur(8px)}
+.cb.on .c{background:#fff;color:#0a1730}
+.cb.recon .c{background:var(--red);color:#fff}
+.cb.red .c{background:var(--red);color:#fff}
+.cb.green .c{background:var(--grad);color:#fff}
 .cb svg.i{width:26px;height:26px}
 .down{transform:rotate(135deg)}
-.recmark{color:#ff8a8d;font-size:14px;font-weight:600}
-/* модалка */
-.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:560px;background:var(--panel);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.recmark{color:#ff9aa2;font-size:14px;font-weight:650}
+/* листы */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(3,8,18,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{width:100%;max-width:600px;background:var(--card);border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:85dvh;overflow-y:auto}
 .sheet h3{margin:0 0 4px;font-size:19px}
 .sheet label{font-size:13px;color:var(--mute)}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2b363c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.act{display:flex;align-items:center;gap:14px;padding:14px 10px;border-radius:12px;font-size:16px;text-align:left}
+.act:active{background:var(--card2)}
+.act svg{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d2b4a;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;box-shadow:var(--shadow)}
 #toast.on{opacity:1}
+#audios{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -121,7 +157,7 @@ main{flex:1;overflow-y:auto;padding:0 12px 12px}
     <section class="view on" id="v-contacts">
       <div class="bar">
         <input class="inp" id="search" placeholder="Поиск по имени или номеру">
-        <button class="sq" id="addBtn" aria-label="Добавить контакт"></button>
+        <button class="sq" id="addBtn" aria-label="Добавить контакт"><span data-i="plus"></span></button>
       </div>
       <div class="list" id="cList"></div>
     </section>
@@ -145,19 +181,34 @@ main{flex:1;overflow-y:auto;padding:0 12px 12px}
         </div>
       </div>
       <div class="card">
-        <label class="hint" for="pName">Твое имя (его видят собеседники)</label>
+        <label class="hint" for="pName">Твое имя, его видят собеседники</label>
         <input class="inp" id="pName" maxlength="40" placeholder="Например, Тимур" style="margin-top:8px">
       </div>
       <div class="card">
-        <div class="hint">Уведомления о звонках и сообщениях, когда вкладка свернута</div>
-        <div class="btns"><button class="btn" id="pNotif">Включить уведомления</button></div>
+        <div class="sw"><div><b>Звонки при закрытом сайте</b><div class="hint">Уведомления через приложение ntfy</div></div><button class="tg" id="pPush" aria-label="Включить"></button></div>
+        <div class="hint" id="pPushInfo" hidden>
+          <ol>
+            <li>Установи приложение ntfy из Google Play или App Store.</li>
+            <li>Нажми «Подписаться в ntfy» ниже. Если не открылось, в ntfy нажми + и вставь тему: <code id="pTopic"></code></li>
+            <li>В настройках ntfy включи «Insistent max priority», чтобы звонок звенел, пока не ответишь.</li>
+            <li>Позвони или напиши каждому контакту хотя бы раз, пока сайт открыт. Так они получат твою тему.</li>
+          </ol>
+          <div class="btns">
+            <a class="btn acc" id="pSub" style="text-decoration:none">Подписаться в ntfy</a>
+            <button class="btn" id="pTopicCopy">Копировать тему</button>
+          </div>
+        </div>
       </div>
       <div class="card">
-        <div class="hint">Новый номер. Старый перестанет работать, контактам придется дать новый.</div>
-        <div class="btns"><button class="btn red" id="pNew">Сменить номер</button></div>
+        <div class="hint">Уведомления, пока сайт открыт, но свернут</div>
+        <div class="btns">
+          <button class="btn" id="pNotif">Включить уведомления</button>
+          <button class="btn acc" id="pInstall" hidden>Установить приложение</button>
+        </div>
       </div>
-      <div class="card hint">
-        Звонки и сообщения идут напрямую между устройствами. Пока страница открыта, тебе можно звонить и писать. Сообщения, отправленные, пока собеседник не в сети, уйдут, когда вы оба будете онлайн.
+      <div class="card">
+        <div class="hint">Новый номер. Старый перестанет работать.</div>
+        <div class="btns"><button class="btn red" id="pNew">Сменить номер</button></div>
       </div>
     </section>
   </main>
@@ -184,6 +235,11 @@ main{flex:1;overflow-y:auto;padding:0 12px 12px}
   </div>
   <div class="unsaved" id="chUnsaved" hidden><span>Номера нет в контактах</span><button id="chSave">Добавить</button></div>
   <div id="msgs"></div>
+  <div class="ctx" id="ctxBar" hidden>
+    <span data-i="reply" id="ctxIcon"></span>
+    <div class="rb"><div class="rn" id="ctxTitle"></div><div class="rs" id="ctxText"></div></div>
+    <button class="ib" id="ctxClose" style="color:var(--mute)" aria-label="Отмена"><span data-i="x"></span></button>
+  </div>
   <div class="comp">
     <textarea id="msgInp" rows="1" placeholder="Сообщение"></textarea>
     <button class="sq" id="msgSend" aria-label="Отправить"><span data-i="send"></span></button>
@@ -195,9 +251,9 @@ main{flex:1;overflow-y:auto;padding:0 12px 12px}
   <div class="who">
     <div class="av" id="inAv"></div>
     <div class="nm" id="inName"></div>
-    <div class="st">Входящий звонок</div>
+    <div class="st" id="inSub">Входящий звонок</div>
   </div>
-  <div class="ctrl" style="grid-template-columns:repeat(2,auto);gap:80px">
+  <div class="ctrl" style="grid-template-columns:repeat(2,auto);gap:90px">
     <button class="cb red" id="inDecline"><span class="c"><span data-i="phone" class="down"></span></span>Отклонить</button>
     <button class="cb green" id="inAccept"><span class="c"><span data-i="phone"></span></span>Ответить</button>
   </div>
@@ -205,27 +261,28 @@ main{flex:1;overflow-y:auto;padding:0 12px 12px}
 
 <!-- Звонок -->
 <div class="ov" id="call" hidden>
-  <div class="who">
-    <div class="av" id="cAv"></div>
-    <div class="nm" id="cName"></div>
-    <div class="st" id="cStatus"></div>
+  <div class="who" id="cWho"></div>
+  <div class="who" style="gap:8px">
+    <div class="ql" id="cQual" hidden><span class="bars" id="cBars"><i></i><i></i><i></i></span><span id="cQualT"></span></div>
     <div class="recmark" id="cRecMark" hidden>● Идет запись</div>
   </div>
   <div class="ctrl">
     <button class="cb" id="cMute" disabled><span class="c"><span data-i="mic"></span></span><span id="cMuteL">Микрофон</span></button>
+    <button class="cb" id="cSpk" disabled><span class="c"><span data-i="speaker"></span></span><span id="cSpkL">Динамик</span></button>
     <button class="cb" id="cRec" disabled><span class="c"><span data-i="rec"></span></span><span id="cRecL">Запись</span></button>
+    <button class="cb" id="cAdd" disabled><span class="c"><span data-i="adduser"></span></span>Добавить</button>
     <button class="cb" id="cChat"><span class="c"><span data-i="chat"></span></span>Чат</button>
     <button class="cb red" id="cHang"><span class="c"><span data-i="phone" class="down"></span></span>Сбросить</button>
   </div>
 </div>
 
-<!-- Модалка контакта -->
+<!-- Контакт -->
 <div class="modal" id="modal" hidden>
   <div class="sheet">
     <h3 id="mTitle">Новый контакт</h3>
     <label for="mName">Имя</label>
     <input class="inp" id="mName" maxlength="40" placeholder="Имя">
-    <label for="mNum">Номер (6 цифр)</label>
+    <label for="mNum">Номер, 6 цифр</label>
     <input class="inp" id="mNum" inputmode="numeric" maxlength="6" placeholder="123456">
     <div class="btns">
       <button class="btn acc" id="mSave" style="flex:1">Сохранить</button>
@@ -235,88 +292,122 @@ main{flex:1;overflow-y:auto;padding:0 12px 12px}
   </div>
 </div>
 
+<!-- Действия с сообщением -->
+<div class="modal" id="msgSheet" hidden>
+  <div class="sheet" style="gap:2px">
+    <button class="act" id="aReply"><span data-i="reply"></span>Ответить</button>
+    <button class="act" id="aEdit"><span data-i="edit"></span>Изменить</button>
+    <button class="act" id="aCopy"><span data-i="copy"></span>Копировать</button>
+  </div>
+</div>
+
+<!-- Добавить в звонок -->
+<div class="modal" id="addSheet" hidden>
+  <div class="sheet">
+    <h3>Добавить в звонок</h3>
+    <div class="hint">До 4 человек в звонке, считая тебя</div>
+    <div class="list" id="addList"></div>
+  </div>
+</div>
+
 <div id="toast"></div>
-<audio id="remote" autoplay playsinline></audio>
+<div id="audios"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-// ---------- утилиты ----------
+// ================= утилиты =================
 const PREFIX = 'zvonilka-tm-';
+const NTFY = 'https://ntfy.sh';
+const SITE = location.origin + location.pathname;
+const MAX_PEERS = 3;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const rnd = () => String(Math.floor(100000 + Math.random() * 900000));
+const rndStr = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 const p2 = n => String(n).padStart(2, '0');
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function dec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
 
 const ICONS = {
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
   mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
   micoff: '<path d="M2 2l20 20"/><path d="M9 9v3a3 3 0 0 0 5.1 2.1"/><path d="M15 9.3V5a3 3 0 0 0-5.9-.6"/><path d="M17 16.9A7 7 0 0 1 5 12v-2"/><path d="M19 10v2c0 .8-.1 1.5-.4 2.2"/><path d="M12 19v3"/>',
+  speaker: '<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
   rec: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   back: '<path d="M15 18l-6-6 6-6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  adduser: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   send: '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  reply: '<path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
   in: '<path d="M17 7L7 17"/><path d="M17 17H7V7"/>',
   out: '<path d="M7 17L17 7"/><path d="M7 7h10v10"/>'
 };
-const ic = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n] || ''}</svg>`;
+const ic = (n, st) => `<svg class="i" viewBox="0 0 24 24"${st ? ` style="${st}"` : ''}>${ICONS[n] || ''}</svg>`;
 function paintIcons(root) {
   root.querySelectorAll('[data-i]').forEach(el => {
-    const cls = el.className;
-    el.outerHTML = ic(el.dataset.i).replace('class="i"', `class="i ${cls}"`);
+    const cls = el.className, id = el.id;
+    el.outerHTML = ic(el.dataset.i).replace('class="i"', `class="i ${cls}"${id ? ` id="${id}"` : ''}`);
   });
 }
 paintIcons(document);
-$('addBtn').innerHTML = ic('plus');
 
-const COLORS = ['#2f9e6e', '#3b82f6', '#a855f7', '#e0663a', '#d9467a', '#0ea5a4', '#c18a10', '#6366f1'];
+const COLORS = ['#2f80ed', '#1aa6d6', '#6c5ce7', '#e0663a', '#d9467a', '#0fa3a3', '#c28a12', '#4f62e6'];
 function avColor(num) { let h = 0; for (const ch of String(num)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; }
-function avatar(el, num) {
-  const n = dname(num);
-  el.textContent = /^\d+$/.test(n) ? '#' : n.trim().charAt(0).toUpperCase();
-  el.style.background = avColor(num);
-}
-function avHtml(num) {
-  const n = dname(num);
-  const ch = /^\d+$/.test(n) ? '#' : n.trim().charAt(0).toUpperCase();
-  return `<div class="av" style="background:${avColor(num)}">${esc(ch)}</div>`;
-}
+const avChar = num => { const n = dname(num); return /^\d+$/.test(n) ? '#' : n.trim().charAt(0).toUpperCase(); };
+function avatar(el, num) { el.textContent = avChar(num); el.style.background = avColor(num); }
+const avHtml = (num, cls = '') => `<div class="av ${cls}" style="background:${avColor(num)}">${esc(avChar(num))}</div>`;
+const hm = d => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 function fmtTime(ts) {
   const d = new Date(ts), now = new Date();
-  const hm = `${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  if (d.toDateString() === now.toDateString()) return hm;
+  if (d.toDateString() === now.toDateString()) return hm(d);
   const y = new Date(now); y.setDate(now.getDate() - 1);
-  if (d.toDateString() === y.toDateString()) return 'вчера ' + hm;
-  return `${p2(d.getDate())}.${p2(d.getMonth() + 1)} ${hm}`;
+  if (d.toDateString() === y.toDateString()) return 'вчера ' + hm(d);
+  return `${p2(d.getDate())}.${p2(d.getMonth() + 1)} ${hm(d)}`;
+}
+function fmtSeen(ts) {
+  const d = new Date(ts), now = new Date();
+  if (now - d < 60000) return 'был(а) в сети только что';
+  if (d.toDateString() === now.toDateString()) return 'был(а) в сети в ' + hm(d);
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'был(а) в сети вчера в ' + hm(d);
+  return `был(а) в сети ${p2(d.getDate())}.${p2(d.getMonth() + 1)} в ${hm(d)}`;
 }
 const fmtDur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600); return (h ? h + ':' + p2(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + p2(s % 60); };
 
 let toastT = null;
-function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+function copyText(t, ok) { try { navigator.clipboard.writeText(t).then(() => toast(ok), () => toast(t)); } catch (e) { toast(t); } }
 
-// ---------- данные ----------
+// ================= данные =================
 let me = LS.get('zv_me', null);
 if (!me) {
   let old = null; try { old = localStorage.getItem('zv_id'); } catch (e) {}
   me = { num: old && /^\d{6}$/.test(old) ? old : rnd(), name: '' };
-  LS.set('zv_me', me);
 }
+if (!me.topic) me.topic = 'zv-' + me.num + '-' + rndStr(12);
+LS.set('zv_me', me);
 let contacts = LS.get('zv_contacts', {});
 let msgs = LS.get('zv_msgs', {});
 let calls = LS.get('zv_calls', []);
 let seenMissed = LS.get('zv_seen_missed', 0);
+let pendingAcks = LS.get('zv_acks', {});
+let handledCalls = LS.get('zv_hc', []);
+const saveMe = () => LS.set('zv_me', me);
 const saveC = () => LS.set('zv_contacts', contacts);
 const saveM = () => LS.set('zv_msgs', msgs);
 const saveH = () => LS.set('zv_calls', calls);
@@ -326,9 +417,9 @@ function touch(num, nick) {
   if (nick) contacts[num].nick = String(nick).slice(0, 40);
   return contacts[num];
 }
-function dname(num) { const c = contacts[num]; return (c && (c.name || c.nick)) || num; }
+const dname = num => { const c = contacts[num]; return (c && (c.name || c.nick)) || num; };
 
-// ---------- звуки ----------
+// ================= звуки =================
 let actx = null;
 function ac() {
   if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
@@ -353,34 +444,95 @@ const tones = {
     f(); this.t = setInterval(f, 2500);
   },
   end() { beep(480, 0.18); beep(380, 0.25, 0.22); },
+  join() { beep(700, 0.12); beep(940, 0.15, 0.14); },
   stop() { clearInterval(this.t); this.t = null; if (navigator.vibrate) navigator.vibrate(0); }
 };
 
-// ---------- уведомления ----------
+// ================= уведомления и приложение =================
+let swReg = null, installEvt = null;
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('pInstall').hidden = false; });
 function notify(title, body) {
   if (!document.hidden) return;
-  try { if (window.Notification && Notification.permission === 'granted') new Notification(title, { body, tag: 'zvonilka' }); } catch (e) {}
+  try {
+    if (!window.Notification || Notification.permission !== 'granted') return;
+    if (swReg) swReg.showNotification(title, { body, tag: 'zvonilka', icon: 'icon-192.png', renotify: true });
+    else new Notification(title, { body, tag: 'zvonilka' });
+  } catch (e) {}
 }
 
-// ---------- сеть ----------
+// ================= ntfy: звонки и сообщения при закрытом сайте =================
+async function ntfyPost(topic, obj) {
+  try { const r = await fetch(NTFY + '/', { method: 'POST', body: JSON.stringify(Object.assign({ topic }, obj)) }); return r.ok; }
+  catch (e) { return false; }
+}
+function myCard() { return { f: me.num, n: me.name, tp: me.push ? me.topic : undefined }; }
+function pushCall(num, cid) {
+  const c = contacts[num]; if (!c || !c.topic) return Promise.resolve(false);
+  return ntfyPost(c.topic, {
+    title: 'Входящий звонок', message: (me.name || me.num) + ' звонит тебе. Нажми, чтобы ответить',
+    priority: 5, tags: ['telephone_receiver'], click: SITE + '#zv=' + enc(Object.assign({ t: 'call', c: cid }, myCard()))
+  });
+}
+function pushMsg(num, m) {
+  const c = contacts[num]; if (!c || !c.topic) return Promise.resolve(false);
+  const d = Object.assign({ t: 'msg', i: m.id }, myCard());
+  if (m.reply) d.r = { i: m.reply.id, x: m.reply.text.slice(0, 60), m: m.reply.who === 'me' };
+  return ntfyPost(c.topic, { title: me.name || ('№ ' + me.num), message: m.text, priority: 3, tags: ['speech_balloon'], click: SITE + '#zv=' + enc(d) });
+}
+function handleNtfy(ev) {
+  if (!ev || ev.event !== 'message') return;
+  if (ev.id) { me.since = ev.id; saveMe(); }
+  const mm = String(ev.click || '').match(/#zv=([\w-]+)/); if (!mm) return;
+  let d; try { d = dec(mm[1]); } catch (e) { return; }
+  const num = String(d.f || '');
+  if (!/^\d{6}$/.test(num) || num === me.num) return;
+  const c = touch(num, d.n); if (d.tp) c.topic = d.tp; saveC();
+  if (d.t === 'msg') {
+    addMsg(num, { id: String(d.i), from: 'them', text: String(ev.message || '').slice(0, 4000), ts: (ev.time || 0) * 1000 || Date.now(),
+      reply: d.r ? { id: String(d.r.i), text: String(d.r.x || ''), who: d.r.m ? num : 'me' } : undefined });
+    (pendingAcks[num] = pendingAcks[num] || []).push(String(d.i)); LS.set('zv_acks', pendingAcks);
+    flushPending(num);
+  } else if (d.t === 'call' && d.c && !handledCalls.includes(d.c)) {
+    if (Date.now() - (ev.time || 0) * 1000 > 60000) { markCall(d.c); logCall(num, 'in', 'missed'); }
+  }
+}
+function markCall(cid) { handledCalls.push(cid); if (handledCalls.length > 60) handledCalls.splice(0, handledCalls.length - 60); LS.set('zv_hc', handledCalls); }
+let es = null;
+async function startNtfy() {
+  if (es) { es.close(); es = null; }
+  if (!me.push) return;
+  try {
+    const r = await fetch(`${NTFY}/${me.topic}/json?poll=1&since=${encodeURIComponent(me.since || '12h')}`);
+    const t = await r.text();
+    t.split('\n').filter(Boolean).forEach(line => { try { handleNtfy(JSON.parse(line)); } catch (e) {} });
+  } catch (e) {}
+  if (!me.push) return;
+  try {
+    es = new EventSource(`${NTFY}/${me.topic}/sse?since=${encodeURIComponent(me.since || 'all')}`);
+    es.onmessage = e => { try { handleNtfy(JSON.parse(e.data)); } catch (x) {} };
+  } catch (e) {}
+}
+
+// ================= сеть =================
 let peer = null, online = false, retryT = null;
-const conns = {};    // номер -> Set соединений
-const waiters = {};  // номер -> ожидающие соединения
+const conns = {}, waiters = {}, typingUntil = {};
 const numOf = c => String(c.peer).replace(PREFIX, '');
 
-function setNet(state) {
+function setNet(state, text) {
   online = state === 'on';
   $('dot').className = 'dot ' + (state === 'on' ? 'on' : state === 'off' ? 'off' : '');
-  $('netText').textContent = state === 'on' ? 'В сети' : state === 'off' ? 'Нет связи, переподключаюсь' : 'Подключение...';
+  $('netText').textContent = text || (state === 'on' ? 'В сети' : state === 'off' ? 'Нет связи, переподключаюсь' : 'Подключение...');
 }
-function scheduleRetry() { clearTimeout(retryT); retryT = setTimeout(() => { if (!online) initPeer(); }, 4000); }
-
+function scheduleRetry(ms = 4000) { clearTimeout(retryT); retryT = setTimeout(() => { if (!online) initPeer(); }, ms); }
 function initPeer() {
-  if (typeof Peer === 'undefined') { setNet('off'); $('netText').textContent = 'Библиотека не загрузилась, проверь интернет'; return; }
+  if (typeof Peer === 'undefined') { setNet('off', 'Библиотека не загрузилась, проверь интернет'); return; }
   if (peer && !peer.destroyed) peer.destroy();
   setNet('wait');
   peer = new Peer(PREFIX + me.num, Object.assign({ debug: 0 }, window.ZV_PEER || {}));
-  peer.on('open', () => { setNet('on'); clearTimeout(retryT); });
+  peer.on('open', () => { setNet('on'); clearTimeout(retryT); setTimeout(probe, 800); });
   peer.on('disconnected', () => {
     setNet('off');
     setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 1500);
@@ -388,35 +540,38 @@ function initPeer() {
   });
   peer.on('close', () => { setNet('off'); scheduleRetry(); });
   peer.on('error', e => {
-    if (e.type === 'unavailable-id') {
-      if (online) return;
-      me.num = rnd(); LS.set('zv_me', me); renderProfile(); toast('Номер занят, выдан новый'); setTimeout(initPeer, 300); return;
-    }
-    if (e.type === 'peer-unavailable') {
-      const m = String(e.message).match(/zvonilka-tm-(\d+)/);
-      if (m) failWaiters(m[1], 'offline');
-      return;
-    }
+    if (e.type === 'unavailable-id') { setNet('off', 'Номер открыт в другой вкладке, жду...'); scheduleRetry(6000); return; }
+    if (e.type === 'peer-unavailable') { const m = String(e.message).match(/zvonilka-tm-(\d+)/); if (m) failWaiters(m[1], 'offline'); return; }
     if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { setNet('off'); scheduleRetry(); }
   });
   peer.on('connection', c => setupConn(c));
   peer.on('call', mc => onIncoming(mc));
 }
 window.addEventListener('online', () => { if (!online) initPeer(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (!online) initPeer(); else probe();
+  if (me.push && (!es || es.readyState === 2)) startNtfy();
+});
 
 function openConn(num) { const s = conns[num]; if (!s) return null; for (const c of s) if (c.open) return c; return null; }
 function send(num, obj) { const c = openConn(num); if (!c) return false; try { c.send(obj); return true; } catch (e) { return false; } }
-
+function hello() { return { t: 'hello', name: me.name, topic: me.push ? me.topic : '' }; }
 function setupConn(c) {
   const num = numOf(c);
   c.on('open', () => {
     (conns[num] = conns[num] || new Set()).add(c);
-    try { c.send({ t: 'hello', name: me.name }); } catch (e) {}
+    try { c.send(hello()); } catch (e) {}
+    touch(num).seen = Date.now();
     resolveWaiters(num, c);
     flushPending(num);
+    renderAll();
   });
   c.on('data', d => onData(num, d));
-  c.on('close', () => { if (conns[num]) conns[num].delete(c); });
+  c.on('close', () => {
+    if (conns[num]) conns[num].delete(c);
+    if (!openConn(num) && contacts[num]) { contacts[num].seen = Date.now(); saveC(); renderAll(); }
+  });
   c.on('error', () => {});
 }
 function getConn(num, timeout = 9000) {
@@ -434,39 +589,66 @@ function getConn(num, timeout = 9000) {
 function removeW(num, w) { const l = waiters[num]; if (!l) return; const i = l.indexOf(w); if (i >= 0) l.splice(i, 1); if (!l.length) delete waiters[num]; }
 function resolveWaiters(num, c) { const l = waiters[num]; delete waiters[num]; if (l) l.forEach(w => { clearTimeout(w.t); w.res(c); }); }
 function failWaiters(num, why) { const l = waiters[num]; delete waiters[num]; if (l) l.forEach(w => { clearTimeout(w.t); w.rej(why); }); }
+function probe() {
+  if (!online || document.hidden) return;
+  Object.keys(contacts).filter(n => contacts[n].saved && !openConn(n) && !waiters[n]).slice(0, 12)
+    .forEach(n => getConn(n, 7000).catch(() => {}));
+}
+setInterval(probe, 30000);
 
 function onData(num, d) {
   if (!d || typeof d !== 'object') return;
-  const c = touch(num);
+  const c = touch(num); c.seen = Date.now();
   switch (d.t) {
     case 'hello':
-      c.nick = String(d.name || '').slice(0, 40); saveC(); renderAll(); break;
+      c.nick = String(d.name || '').slice(0, 40);
+      if (typeof d.topic === 'string') c.topic = /^zv-\d{6}-[a-z0-9]{6,20}$/.test(d.topic) ? d.topic : '';
+      saveC(); renderAll(); break;
     case 'msg':
       if (typeof d.text !== 'string' || !d.id) return;
-      addMsg(num, { id: String(d.id), from: 'them', text: d.text.slice(0, 4000), ts: Date.now() });
-      send(num, { t: 'ack', id: d.id });
+      typingUntil[num] = 0;
+      addMsg(num, { id: String(d.id), from: 'them', text: d.text.slice(0, 4000), ts: Date.now(),
+        reply: d.reply ? { id: String(d.reply.id), text: String(d.reply.text || '').slice(0, 120), who: d.reply.mine ? num : 'me' } : undefined });
+      send(num, { t: 'ack', ids: [d.id] });
       break;
-    case 'ack': setMsgSt(num, d.id, 'ok'); break;
+    case 'ack': (Array.isArray(d.ids) ? d.ids : [d.id]).forEach(id => setMsgSt(num, String(id), 'ok')); break;
+    case 'edit': {
+      const m = (msgs[num] || []).find(x => x.id === String(d.id) && x.from === 'them');
+      if (m && typeof d.text === 'string') { m.text = d.text.slice(0, 4000); m.edited = true; saveM(); renderAll(); }
+      break;
+    }
+    case 'typing':
+      typingUntil[num] = Date.now() + 4000; renderAll();
+      setTimeout(renderAll, 4100); break;
     case 'cancel': if (incoming && incoming.num === num) endIncoming('missed'); break;
-    case 'decline': if (cur && cur.num === num && !cur.connected) finishCall('declined'); break;
-    case 'busy': if (cur && cur.num === num && !cur.connected) finishCall('busy'); break;
+    case 'decline': if (cur && cur.peers[num] && cur.peers[num].state !== 'connected') dropPeer(num, 'declined'); break;
+    case 'busy': if (cur && cur.peers[num] && cur.peers[num].state !== 'connected') dropPeer(num, 'busy'); break;
+    case 'bye': if (cur && cur.peers[num] && (!d.cid || d.cid === cur.id)) { cur.peers[num].bye = true; dropPeer(num, 'ok'); } break;
     case 'rec':
-      if (cur && cur.num === num) addSys(num, d.on ? 'Собеседник включил запись' : 'Собеседник выключил запись');
-      if (cur && cur.num === num && d.on) toast('Собеседник записывает разговор');
+      if (cur && cur.peers[num]) { toast(d.on ? dname(num) + ' записывает разговор' : dname(num) + ' выключил запись'); addSys(num, d.on ? 'Собеседник включил запись' : 'Собеседник выключил запись'); }
       break;
   }
 }
+const isTyping = num => (typingUntil[num] || 0) > Date.now();
+function statusText(num) {
+  if (isTyping(num)) return 'печатает...';
+  if (openConn(num)) return 'в сети';
+  const c = contacts[num];
+  return c && c.seen ? fmtSeen(c.seen) : 'не в сети';
+}
 
-// ---------- сообщения ----------
-let openNum = null;
+// ================= сообщения =================
+let openNum = null, replyTo = null, editMsg = null, lastTypingSent = 0, sheetMsg = null;
 function addMsg(num, m) {
   const arr = msgs[num] = msgs[num] || [];
   if (m.from === 'them' && arr.some(x => x.id === m.id)) return;
   arr.push(m);
-  if (arr.length > 500) arr.splice(0, arr.length - 500);
-  const c = touch(num); c.last = m.ts;
-  if (m.from === 'them' && openNum !== num) { c.unread = (c.unread || 0) + 1; notify(dname(num), m.text); }
-  if (m.from === 'them' && openNum === num && document.hidden) notify(dname(num), m.text);
+  if (arr.length > 800) arr.splice(0, arr.length - 800);
+  const c = touch(num); c.last = Math.max(c.last || 0, m.ts);
+  if (m.from === 'them' && (openNum !== num || document.hidden)) {
+    if (openNum !== num) c.unread = (c.unread || 0) + 1;
+    notify(dname(num), m.text);
+  }
   saveM(); saveC(); renderAll();
 }
 function addSys(num, text, unread) {
@@ -478,34 +660,68 @@ function setMsgSt(num, id, st) {
   if (!m || m.st === 'ok') return;
   m.st = st; saveM(); if (openNum === num) renderChat();
 }
+function payload(m) {
+  const p = { t: 'msg', id: m.id, text: m.text };
+  if (m.reply) p.reply = { id: m.reply.id, text: m.reply.text, mine: m.reply.who === 'me' };
+  return p;
+}
 function deliver(num, m) {
   m.st = 'wait'; saveM(); if (openNum === num) renderChat();
   getConn(num).then(() => {
-    if (send(num, { t: 'msg', id: m.id, text: m.text })) { if (m.st !== 'ok') setMsgSt(num, m.id, 'sent'); }
-    else setMsgSt(num, m.id, 'fail');
-  }).catch(() => setMsgSt(num, m.id, 'fail'));
+    if (send(num, payload(m))) { if (m.st !== 'ok') setMsgSt(num, m.id, 'sent'); }
+    else throw 0;
+  }).catch(async () => {
+    const ok = await pushMsg(num, m);
+    setMsgSt(num, m.id, ok ? 'push' : 'fail');
+  });
 }
 function flushPending(num) {
+  if (!openConn(num)) return;
+  let ch = false;
   (msgs[num] || []).forEach(m => {
-    if (m.from === 'me' && (m.st === 'fail' || m.st === 'wait')) {
-      if (send(num, { t: 'msg', id: m.id, text: m.text })) m.st = 'sent';
-    }
+    if (m.from !== 'me') return;
+    if ((m.st === 'fail' || m.st === 'wait') && send(num, payload(m))) { m.st = 'sent'; ch = true; }
+    if (m.editPending && send(num, { t: 'edit', id: m.id, text: m.text })) { m.editPending = false; ch = true; }
   });
-  saveM(); if (openNum === num) renderChat();
+  if (pendingAcks[num] && pendingAcks[num].length && send(num, { t: 'ack', ids: pendingAcks[num] })) { delete pendingAcks[num]; LS.set('zv_acks', pendingAcks); }
+  if (ch) { saveM(); if (openNum === num) renderChat(); }
 }
 function sendText() {
   const num = openNum, text = $('msgInp').value.trim();
   if (!num || !text) return;
   $('msgInp').value = ''; autoGrow();
+  if (editMsg) {
+    const m = editMsg; clearCtx();
+    if (m.text === text) return;
+    m.text = text.slice(0, 4000); m.edited = true; m.editPending = true; saveM(); renderChat();
+    if (send(num, { t: 'edit', id: m.id, text: m.text })) { m.editPending = false; saveM(); }
+    else getConn(num).then(() => flushPending(num)).catch(() => {});
+    return;
+  }
   const m = { id: uid(), from: 'me', text: text.slice(0, 4000), ts: Date.now(), st: 'wait' };
+  if (replyTo) m.reply = { id: replyTo.id, text: replyTo.text.slice(0, 120), who: replyTo.from === 'me' ? 'me' : num };
+  clearCtx();
   addMsg(num, m);
   deliver(num, m);
 }
+function setCtx(kind, m) {
+  replyTo = kind === 'reply' ? m : null;
+  editMsg = kind === 'edit' ? m : null;
+  $('ctxBar').hidden = false;
+  $('ctxTitle').textContent = kind === 'edit' ? 'Редактирование' : 'Ответ ' + (m.from === 'me' ? 'себе' : dname(openNum));
+  $('ctxText').textContent = m.text;
+  $('ctxIcon').innerHTML = ICONS[kind === 'edit' ? 'edit' : 'reply'];
+  if (kind === 'edit') { $('msgInp').value = m.text; autoGrow(); }
+  $('msgInp').focus();
+}
+function clearCtx() {
+  if (editMsg) { $('msgInp').value = ''; autoGrow(); }
+  replyTo = null; editMsg = null; $('ctxBar').hidden = true;
+}
 
-// ---------- звонки ----------
-let cur = null;       // текущий звонок
-let incoming = null;  // входящий, еще не принят
-let localStream = null, wl = null, hideT = null;
+// ================= звонки =================
+// cur = { id, dir, main, start, connected, peers: {num: peerState}, all: Set, muted, tick, qt }
+let cur = null, incoming = null, localStream = null, wl = null, hideT = null, sinkId = '', sinkIdx = -1;
 
 async function getMic() {
   if (!localStream) localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -526,101 +742,222 @@ const RES = {
   failed: () => 'Не удалось соединиться',
   noserver: () => 'Нет связи с сервером'
 };
-function logCall(num, dir, res, dur = 0) {
+function logCall(num, dir, res, dur = 0, others = []) {
   touch(num);
-  calls.unshift({ num, dir, res, ts: Date.now(), dur });
+  calls.unshift({ num, dir, res, ts: Date.now(), dur, others });
   if (calls.length > 300) calls.length = 300;
   saveH();
-  addSys(num, RES[res](dir) + (dur ? ' · ' + fmtDur(dur) : ''), res === 'missed');
+  const extra = others.length ? ' · с ' + others.map(dname).join(', ') : '';
+  addSys(num, RES[res](dir) + (dur ? ' · ' + fmtDur(dur) : '') + extra, res === 'missed');
+  if (res === 'missed') notify('Пропущенный звонок', dname(num));
 }
 
-function showCall(num) {
+const peerNums = () => (cur ? Object.keys(cur.peers) : []);
+const connectedNums = () => peerNums().filter(n => cur.peers[n].state === 'connected');
+
+function openCallScreen() {
   clearTimeout(hideT);
-  avatar($('cAv'), num); $('cName').textContent = dname(num);
-  $('cStatus').textContent = 'Соединение...';
-  $('cRecMark').hidden = true;
-  $('cMute').disabled = true; $('cRec').disabled = true; $('cHang').disabled = false;
+  $('call').hidden = false; $('activeBar').hidden = true;
   $('cMute').classList.remove('on'); $('cMuteL').textContent = 'Микрофон';
   $('cMute').querySelector('svg').innerHTML = ICONS.mic;
-  setRecBtn(false);
-  $('call').hidden = false; $('activeBar').hidden = true;
+  setRecBtn(false); $('cQual').hidden = true;
+  $('cHang').disabled = false;
+  renderCall();
 }
-function minimizeCall() { if (!cur) return; $('call').hidden = true; $('activeBar').hidden = false; $('barName').textContent = dname(cur.num); }
-function tick() {
-  if (!cur || !cur.connected) return;
-  const t = fmtDur((Date.now() - cur.start) / 1000);
-  $('cStatus').textContent = t; $('barTime').textContent = t;
+function renderCall() {
+  if (!cur) return;
+  const nums = peerNums();
+  const t = cur.connected ? fmtDur((Date.now() - cur.start) / 1000) : '';
+  const stateTxt = p => p.state === 'connected' ? 'на связи' : p.state === 'reconnecting' ? 'восстанавливаю связь...' : p.state === 'waitpush' ? 'не в сети, отправил уведомление...' : p.dir === 'out' ? 'вызов...' : 'соединение...';
+  let html;
+  if (nums.length <= 1) {
+    const n = nums[0] || cur.main, p = cur.peers[n];
+    const st = !p ? 'Соединение...' : p.state === 'connected' ? t : stateTxt(p).replace(/^./, s => s.toUpperCase());
+    html = `<div class="av" style="background:${avColor(n)}">${esc(avChar(n))}</div><div class="nm">${esc(dname(n))}</div><div class="st">${esc(st)}</div>`;
+  } else {
+    html = `<div class="st" style="margin-bottom:8px">${cur.connected ? 'Групповой звонок · ' + t : 'Групповой звонок'}</div><div class="grid">` +
+      nums.map(n => { const p = cur.peers[n]; return `<div class="gp ${p.state === 'connected' ? '' : 'calling'}">${avHtml(n)}<b>${esc(dname(n))}</b><small>${esc(stateTxt(p))}</small></div>`; }).join('') + '</div>';
+  }
+  $('cWho').innerHTML = html;
+  const live = cur.connected && connectedNums().length > 0;
+  $('cMute').disabled = !live; $('cSpk').disabled = !live; $('cRec').disabled = !live;
+  $('cAdd').disabled = !live || nums.length >= MAX_PEERS;
+  $('barTime').textContent = t;
+  $('barName').textContent = nums.length > 1 ? 'Групповой звонок' : dname(nums[0] || cur.main);
 }
+function minimizeCall() { if (!cur) return; $('call').hidden = true; $('activeBar').hidden = false; renderCall(); }
 
 async function startCall(num) {
-  if (cur || incoming) { toast('Уже идет звонок'); return; }
   if (num === me.num) { toast('Это твой номер'); return; }
-  touch(num); saveC();
-  cur = { num, dir: 'out', connected: false };
+  if (cur) { if (cur.connected) addToCall(num); else toast('Уже идет звонок'); return; }
+  if (incoming) return;
+  touch(num); saveC(); ac();
+  cur = { id: uid(), dir: 'out', main: num, peers: {}, all: new Set([num]) };
   const my = cur;
-  showCall(num);
+  cur.peers[num] = { num, dir: 'out', state: 'calling' };
+  openCallScreen();
   try { await getMic(); }
   catch (e) { cur = null; $('call').hidden = true; toast('Нет доступа к микрофону'); return; }
   if (cur !== my) return;
+  dial(num, {}, true);
+}
+async function dial(num, extra, allowPush) {
+  const my = cur; if (!my) return;
+  const p = my.peers[num] = my.peers[num] || { num, dir: 'out', state: 'calling' };
+  p.dir = 'out'; my.all.add(num); renderCall();
   try { await getConn(num); }
-  catch (e) { if (cur === my) finishCall(e === 'noserver' ? 'noserver' : 'offline'); return; }
-  if (cur !== my) return;
-  $('cStatus').textContent = 'Вызов...';
-  tones.ringback();
-  const mc = peer.call(PREFIX + num, localStream, { metadata: { name: me.name } });
-  if (!mc) { finishCall('failed'); return; }
-  my.mc = mc; bindMedia(mc);
-  my.noAns = setTimeout(() => { if (cur === my && !my.connected) finishCall('noanswer'); }, 40000);
+  catch (e) {
+    if (cur !== my || !my.peers[num]) return;
+    if (e === 'noserver') { dropPeer(num, 'noserver'); return; }
+    if (!allowPush || !(await pushCall(num, my.id))) { dropPeer(num, 'offline'); return; }
+    p.state = 'waitpush'; renderCall(); tones.ringback();
+    const until = Date.now() + 50000;
+    while (cur === my && my.peers[num] === p && Date.now() < until) {
+      try { await getConn(num, 5000); break; } catch (x) { await new Promise(r => setTimeout(r, 2500)); }
+    }
+    if (cur !== my || my.peers[num] !== p) return;
+    if (!openConn(num)) { dropPeer(num, 'noanswer'); return; }
+    p.state = 'calling'; renderCall();
+  }
+  if (cur !== my || my.peers[num] !== p) return;
+  if (!my.connected) tones.ringback();
+  const members = connectedNums().filter(n => n !== num);
+  const mnames = {}; members.forEach(n => { mnames[n] = dname(n); });
+  const mc = peer.call(PREFIX + num, localStream, { metadata: Object.assign({ cid: my.id, name: me.name, members, mnames }, extra) });
+  if (!mc) { dropPeer(num, 'failed'); return; }
+  bindPeer(p, mc);
+  clearTimeout(p.noAns);
+  p.noAns = setTimeout(() => { if (cur === my && my.peers[num] === p && p.state !== 'connected') { send(num, { t: 'cancel' }); dropPeer(num, 'noanswer'); } }, extra.join || extra.resume ? 20000 : 40000);
+}
+function addToCall(num) {
+  if (!cur || !cur.connected) return;
+  if (cur.peers[num]) { toast('Уже в звонке'); return; }
+  if (peerNums().length >= MAX_PEERS) { toast('Максимум 4 человека'); return; }
+  touch(num); saveC();
+  cur.peers[num] = { num, dir: 'out', state: 'calling' };
+  addSys(num, 'Приглашение в групповой звонок');
+  dial(num, {}, true);
 }
 
-function bindMedia(mc) {
+function bindPeer(p, mc) {
+  p.mc = mc;
   mc.on('stream', s => {
-    if (!cur || cur.mc !== mc || cur.connected) return;
-    cur.connected = true; cur.remote = s; cur.start = Date.now();
-    clearTimeout(cur.noAns); tones.stop();
-    const a = $('remote'); a.srcObject = s; a.play().catch(() => {});
-    cur.tick = setInterval(tick, 1000); tick();
-    $('cMute').disabled = false; $('cRec').disabled = false;
-    wakeOn();
+    if (!cur || cur.peers[p.num] !== p || p.mc !== mc) return;
+    if (p.state === 'connected' && p.stream === s) return;
+    const wasRe = p.state === 'reconnecting';
+    p.stream = s; p.state = 'connected';
+    clearTimeout(p.noAns); clearTimeout(p.giveUp); clearInterval(p.redial); p.redial = null;
+    if (!p.el) { p.el = document.createElement('audio'); p.el.autoplay = true; p.el.setAttribute('playsinline', ''); $('audios').appendChild(p.el); }
+    p.el.srcObject = s; applySink(p.el); p.el.play().catch(() => {});
+    if (!cur.connected) {
+      cur.connected = true; cur.start = Date.now();
+      tones.stop(); wakeOn();
+      cur.tick = setInterval(renderCall, 1000);
+      cur.qt = setInterval(checkQuality, 2000);
+    } else if (!wasRe) { tones.stop(); tones.join(); }
+    if (wasRe) toast('Связь восстановлена');
+    if (rec.active) recAdd(s);
+    renderCall();
   });
-  const onEnd = () => { if (cur && cur.mc === mc) finishCall(cur.connected ? 'ok' : (cur.dir === 'out' ? 'noanswer' : 'failed')); };
-  mc.on('close', onEnd);
-  mc.on('error', onEnd);
+  const lost = () => { if (cur && cur.peers[p.num] === p && p.mc === mc) onPeerLost(p); };
+  mc.on('close', lost);
+  mc.on('error', lost);
 }
-
+function onPeerLost(p) {
+  if (p.bye || p.state !== 'connected') {
+    dropPeer(p.num, p.state === 'connected' || p.wasConnected ? 'ok' : p.dir === 'out' ? 'noanswer' : 'failed');
+    return;
+  }
+  p.state = 'reconnecting'; p.wasConnected = true; p.discSince = 0;
+  if (p.mc) { const old = p.mc; p.mc = null; try { old.close(); } catch (e) {} }
+  renderCall(); toast('Связь прервалась, восстанавливаю...');
+  const my = cur;
+  clearTimeout(p.giveUp);
+  p.giveUp = setTimeout(() => { if (cur === my && my.peers[p.num] === p && p.state !== 'connected') dropPeer(p.num, 'ok'); }, 35000);
+  if (me.num < p.num) {
+    const tryOnce = async () => {
+      if (cur !== my || my.peers[p.num] !== p || p.state === 'connected' || !online) return;
+      try { await getConn(p.num, 4000); } catch (e) { return; }
+      if (cur !== my || my.peers[p.num] !== p || p.state === 'connected') return;
+      if (p.mc) { try { p.mc.close(); } catch (e) {} }
+      const mc = peer.call(PREFIX + p.num, localStream, { metadata: { cid: my.id, name: me.name, resume: true } });
+      if (mc) bindPeer(p, mc);
+    };
+    p.redial = setInterval(tryOnce, 4000);
+    setTimeout(tryOnce, 1200);
+  }
+}
+function dropPeer(num, res) {
+  const c = cur; if (!c) return;
+  const p = c.peers[num]; if (!p) return;
+  delete c.peers[num];
+  clearTimeout(p.noAns); clearTimeout(p.giveUp); clearInterval(p.redial);
+  if (p.mc) { try { p.mc.close(); } catch (e) {} }
+  if (p.el) { p.el.srcObject = null; p.el.remove(); }
+  if (p.state === 'connected' || p.wasConnected) p.okEver = true;
+  c.results = c.results || {}; c.results[num] = res;
+  if (!peerNums().length) { finishCall(res); return; }
+  if (c.connected) {
+    if (p.okEver || p.wasConnected) toast(dname(num) + ' вышел из звонка');
+    else toast(dname(num) + ': ' + RES[res]('out').toLowerCase());
+  }
+  if (!connectedNums().length && c.connected && !peerNums().some(n => c.peers[n].state === 'reconnecting')) { finishCall('ok'); return; }
+  renderCall();
+}
+function hangUp() {
+  if (!cur) return;
+  peerNums().forEach(n => {
+    const p = cur.peers[n];
+    if (p.state === 'connected' || p.state === 'reconnecting') send(n, { t: 'bye', cid: cur.id });
+    else if (p.dir === 'out') send(n, { t: 'cancel' });
+  });
+  finishCall('cancel');
+}
 function finishCall(res) {
   const c = cur; if (!c) return;
   cur = null;
-  clearTimeout(c.noAns); clearInterval(c.tick); tones.stop();
+  clearInterval(c.tick); clearInterval(c.qt); tones.stop();
   if (rec.active) stopRec(true);
-  if (!c.connected && c.dir === 'out' && (res === 'cancel' || res === 'noanswer')) send(c.num, { t: 'cancel' });
-  if (c.mc) { try { c.mc.close(); } catch (e) {} }
-  $('remote').srcObject = null;
+  Object.values(c.peers).forEach(p => {
+    clearTimeout(p.noAns); clearTimeout(p.giveUp); clearInterval(p.redial);
+    if (p.mc) { try { p.mc.close(); } catch (e) {} }
+    if (p.el) { p.el.srcObject = null; p.el.remove(); }
+  });
   releaseMic(); wakeOff();
-  const dur = c.connected ? (Date.now() - c.start) / 1000 : 0;
+  const dur = c.connected ? Math.round((Date.now() - c.start) / 1000) : 0;
   const final = c.connected ? 'ok' : res;
-  logCall(c.num, c.dir, final, Math.round(dur));
+  const others = [...c.all].filter(n => n !== c.main);
+  logCall(c.main, c.dir, final, dur, others);
+  if (c.id) markCall(c.id);
   tones.end();
-  $('cStatus').textContent = c.connected ? 'Звонок завершен · ' + fmtDur(dur) : RES[final](c.dir);
-  $('cMute').disabled = true; $('cRec').disabled = true; $('cHang').disabled = true;
-  $('activeBar').hidden = true;
-  if (!$('call').hidden) hideT = setTimeout(() => { if (!cur) $('call').hidden = true; }, 1600);
+  const st = c.connected ? 'Звонок завершен · ' + fmtDur(dur) : RES[final](c.dir);
+  $('cWho').innerHTML = `<div class="av" style="background:${avColor(c.main)}">${esc(avChar(c.main))}</div><div class="nm">${esc(others.length ? 'Групповой звонок' : dname(c.main))}</div><div class="st">${esc(st)}</div>`;
+  ['cMute', 'cSpk', 'cRec', 'cAdd', 'cHang'].forEach(id => { $(id).disabled = true; });
+  $('cQual').hidden = true; $('activeBar').hidden = true;
+  if (!$('call').hidden) hideT = setTimeout(() => { if (!cur) $('call').hidden = true; }, 1700);
+  renderAll();
 }
 
 function onIncoming(mc) {
-  const num = numOf(mc);
+  const num = numOf(mc), md = mc.metadata || {};
   const c = touch(num);
-  if (mc.metadata && mc.metadata.name) c.nick = String(mc.metadata.name).slice(0, 40);
-  saveC();
+  if (md.name) c.nick = String(md.name).slice(0, 40);
+  c.seen = Date.now(); saveC();
+  // тот же звонок: участник группы или восстановление связи
+  if (cur && md.cid && md.cid === cur.id) { answerPeer(num, mc); return; }
   if (cur || incoming) {
     send(num, { t: 'busy' });
     setTimeout(() => { try { mc.close(); } catch (e) {} }, 300);
     logCall(num, 'in', 'missed');
     return;
   }
-  incoming = { num, mc };
+  if (md.cid && handledCalls.includes(md.cid)) { try { mc.close(); } catch (e) {} return; }
+  incoming = { num, mc, md };
   mc.on('close', () => { if (incoming && incoming.mc === mc) endIncoming('missed'); });
   avatar($('inAv'), num); $('inName').textContent = dname(num);
+  const mem = (md.members || []).filter(n => /^\d{6}$/.test(n) && n !== me.num);
+  mem.forEach(n => { const nm = md.mnames && md.mnames[n]; if (nm && !/^\d+$/.test(nm)) { const x = touch(n); if (!x.nick) x.nick = String(nm).slice(0, 40); } });
+  $('inSub').textContent = mem.length ? 'Групповой звонок · еще ' + mem.map(dname).join(', ') : 'Входящий звонок';
   $('incoming').hidden = false;
   tones.ring();
   notify('Входящий звонок', dname(num));
@@ -632,23 +969,39 @@ function endIncoming(res) {
   clearTimeout(inc.t); tones.stop();
   $('incoming').hidden = true;
   try { inc.mc.close(); } catch (e) {}
+  if (inc.md.cid) markCall(inc.md.cid);
   logCall(inc.num, 'in', res);
-  if (res === 'missed') notify('Пропущенный звонок', dname(inc.num));
 }
 async function acceptCall() {
   const inc = incoming; if (!inc) return;
   ac();
   incoming = null; clearTimeout(inc.t); tones.stop();
   $('incoming').hidden = true;
-  cur = { num: inc.num, dir: 'in', connected: false, mc: inc.mc };
+  cur = { id: inc.md.cid || uid(), dir: 'in', main: inc.num, peers: {}, all: new Set([inc.num]) };
   const my = cur;
-  showCall(inc.num);
+  cur.peers[inc.num] = { num: inc.num, dir: 'in', state: 'calling' };
+  openCallScreen();
   try { await getMic(); }
   catch (e) { toast('Нет доступа к микрофону'); finishCall('failed'); return; }
   if (cur !== my) return;
-  bindMedia(inc.mc);
-  inc.mc.answer(localStream);
-  my.noAns = setTimeout(() => { if (cur === my && !my.connected) finishCall('failed'); }, 20000);
+  answerPeer(inc.num, inc.mc);
+  (inc.md.members || []).filter(n => /^\d{6}$/.test(n) && n !== me.num && n !== inc.num).slice(0, MAX_PEERS - 1)
+    .forEach(n => { touch(n); my.peers[n] = { num: n, dir: 'out', state: 'calling' }; dial(n, { join: true }, false); });
+}
+function answerPeer(num, mc) {
+  const my = cur;
+  let p = my.peers[num];
+  if (!p) {
+    if (peerNums().length >= MAX_PEERS) { try { mc.close(); } catch (e) {} return; }
+    p = my.peers[num] = { num, dir: 'in', state: 'calling' };
+    my.all.add(num);
+  }
+  if (p.mc && p.mc !== mc) { const old = p.mc; p.mc = null; try { old.close(); } catch (e) {} }
+  bindPeer(p, mc);
+  mc.answer(localStream);
+  clearTimeout(p.noAns);
+  p.noAns = setTimeout(() => { if (cur === my && my.peers[num] === p && p.state === 'calling') dropPeer(num, 'failed'); }, 20000);
+  renderCall();
 }
 function declineCall() {
   const inc = incoming; if (!inc) return;
@@ -664,48 +1017,94 @@ function toggleMute() {
   $('cMute').querySelector('svg').innerHTML = cur.muted ? ICONS.micoff : ICONS.mic;
 }
 
-// ---------- запись ----------
-const rec = { active: false, r: null, chunks: [], ctx: null, meta: null };
-const memRecs = [];
-function setRecBtn(on) {
-  $('cRec').classList.toggle('recon', on);
-  $('cRecL').textContent = on ? 'Стоп' : 'Запись';
-  $('cRecMark').hidden = !on;
+// вывод звука
+function applySink(el) { if (sinkId && typeof el.setSinkId === 'function') el.setSinkId(sinkId).catch(() => {}); }
+async function cycleOutput() {
+  if (typeof HTMLMediaElement.prototype.setSinkId !== 'function') { toast('Этот браузер не дает сайту переключать динамик'); return; }
+  let devs = [];
+  try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput'); } catch (e) {}
+  if (devs.length < 2) { toast('Браузер видит только один выход звука'); return; }
+  sinkIdx = (sinkIdx + 1) % devs.length;
+  sinkId = devs[sinkIdx].deviceId;
+  if (cur) Object.values(cur.peers).forEach(p => p.el && applySink(p.el));
+  const label = devs[sinkIdx].label || 'Выход ' + (sinkIdx + 1);
+  $('cSpkL').textContent = label.length > 12 ? label.slice(0, 11) + '…' : label;
+  toast('Звук: ' + label);
 }
+
+// качество связи
+async function checkQuality() {
+  if (!cur) return;
+  let worst = 3, rttMax = 0;
+  for (const n of connectedNums()) {
+    const p = cur.peers[n], pc = p.mc && p.mc.peerConnection;
+    if (!pc) continue;
+    // сторож обрыва: сеть пропала или сменилась
+    const ice = pc.iceConnectionState, cs = pc.connectionState;
+    if (['failed', 'closed'].includes(cs) || ['failed', 'closed'].includes(ice)) { onPeerLost(p); continue; }
+    if (ice === 'disconnected' || cs === 'disconnected') {
+      p.discSince = p.discSince || Date.now();
+      if (Date.now() - p.discSince > 4000) { onPeerLost(p); continue; }
+    } else p.discSince = 0;
+    try {
+      const stats = await pc.getStats();
+      let rtt = 0, lost = 0, recv = 0, jitter = 0;
+      stats.forEach(s => {
+        if (s.type === 'candidate-pair' && s.state === 'succeeded' && s.currentRoundTripTime != null) rtt = Math.max(rtt, s.currentRoundTripTime);
+        if (s.type === 'inbound-rtp' && s.kind === 'audio') { lost = s.packetsLost || 0; recv = s.packetsReceived || 0; jitter = s.jitter || 0; }
+      });
+      const dl = lost - (p.pl || 0), dr = recv - (p.pr || 0);
+      p.pl = lost; p.pr = recv;
+      const loss = dr + dl > 0 ? Math.max(0, dl) / (dr + dl) : 0;
+      const q = rtt < 0.3 && loss < 0.03 && jitter < 0.03 ? 3 : rtt < 0.7 && loss < 0.1 ? 2 : 1;
+      worst = Math.min(worst, q); rttMax = Math.max(rttMax, rtt);
+    } catch (e) {}
+  }
+  if (!cur) return;
+  $('cQual').hidden = false;
+  $('cBars').className = 'bars q' + worst;
+  $('cQualT').textContent = (worst === 3 ? 'Отличная связь' : worst === 2 ? 'Средняя связь' : 'Плохая связь') + (rttMax ? ` · ${Math.round(rttMax * 1000)} мс` : '');
+}
+
+// ================= запись =================
+const rec = { active: false, r: null, chunks: [], ctx: null, dest: null, meta: null, srcs: [] };
+const memRecs = [];
+function setRecBtn(on) { $('cRec').classList.toggle('recon', on); $('cRecL').textContent = on ? 'Стоп' : 'Запись'; $('cRecMark').hidden = !on; }
 function pickMime() {
   if (!window.MediaRecorder) return null;
   for (const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']) if (MediaRecorder.isTypeSupported(m)) return m;
   return '';
 }
+function recAdd(stream) { try { const s = rec.ctx.createMediaStreamSource(stream); s.connect(rec.dest); rec.srcs.push(s); } catch (e) {} }
 function startRec() {
   if (!cur || !cur.connected || rec.active || !localStream) return;
   const mime = pickMime();
   if (mime === null) { toast('Запись не поддерживается в этом браузере'); return; }
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const dest = ctx.createMediaStreamDestination();
-    ctx.createMediaStreamSource(localStream).connect(dest);
-    ctx.createMediaStreamSource(cur.remote).connect(dest);
-    const r = mime ? new MediaRecorder(dest.stream, { mimeType: mime }) : new MediaRecorder(dest.stream);
-    rec.ctx = ctx; rec.r = r; rec.chunks = [];
-    rec.meta = { num: cur.num, name: dname(cur.num), ts: Date.now() };
+    rec.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    rec.dest = rec.ctx.createMediaStreamDestination(); rec.srcs = [];
+    recAdd(localStream);
+    connectedNums().forEach(n => cur.peers[n].stream && recAdd(cur.peers[n].stream));
+    const r = mime ? new MediaRecorder(rec.dest.stream, { mimeType: mime }) : new MediaRecorder(rec.dest.stream);
+    rec.r = r; rec.chunks = [];
+    const nums = connectedNums();
+    rec.meta = { num: cur.main, name: nums.length > 1 ? nums.map(dname).join(', ') : dname(nums[0] || cur.main), ts: Date.now() };
     r.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
     r.onstop = finalizeRec;
     r.start(1000);
     rec.active = true; setRecBtn(true);
-    send(cur.num, { t: 'rec', on: true });
-    addSys(cur.num, 'Ты включил запись');
+    nums.forEach(n => send(n, { t: 'rec', on: true }));
   } catch (e) { toast('Не получилось начать запись'); }
 }
 function stopRec(silent) {
   if (!rec.active) return;
   rec.active = false; setRecBtn(false);
   try { rec.r.stop(); } catch (e) { finalizeRec(); }
-  if (!silent && cur) { send(cur.num, { t: 'rec', on: false }); addSys(cur.num, 'Ты выключил запись'); }
+  if (!silent && cur) connectedNums().forEach(n => send(n, { t: 'rec', on: false }));
 }
 function finalizeRec() {
   const r = rec.r, chunks = rec.chunks, meta = rec.meta;
-  rec.r = null; rec.chunks = [];
+  rec.r = null; rec.chunks = []; rec.meta = null;
   if (rec.ctx) { rec.ctx.close().catch(() => {}); rec.ctx = null; }
   if (!meta || !chunks.length) return;
   const type = (r && r.mimeType) || chunks[0].type || 'audio/webm';
@@ -713,7 +1112,6 @@ function finalizeRec() {
   const item = { id: uid(), num: meta.num, name: meta.name, ts: meta.ts, dur: Math.round((Date.now() - meta.ts) / 1000), type, ext, blob: new Blob(chunks, { type }) };
   db.put(item).catch(() => memRecs.push(item)).finally(() => { renderRecords(); toast('Запись сохранена во вкладке «Записи»'); });
 }
-
 const db = {
   p: null,
   open() {
@@ -721,29 +1119,27 @@ const db = {
     this.p = new Promise((res, rej) => {
       let r; try { r = indexedDB.open('zvonilka', 1); } catch (e) { rej(e); return; }
       r.onupgradeneeded = () => r.result.createObjectStore('recs', { keyPath: 'id' });
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
     });
     return this.p;
   },
   async run(mode, fn) {
     const d = await this.open();
-    return new Promise((res, rej) => {
-      const tx = d.transaction('recs', mode); const q = fn(tx.objectStore('recs'));
-      tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error);
-    });
+    return new Promise((res, rej) => { const tx = d.transaction('recs', mode); const q = fn(tx.objectStore('recs')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); });
   },
   put(x) { return this.run('readwrite', s => s.put(x)); },
   all() { return this.run('readonly', s => s.getAll()); },
   del(id) { return this.run('readwrite', s => s.delete(id)); }
 };
 
-// ---------- отрисовка ----------
+// ================= отрисовка =================
 let view = 'contacts';
 function lastPreview(num) {
-  const arr = msgs[num]; if (!arr || !arr.length) return { text: dname(num) === num ? '' : num, miss: false };
+  if (isTyping(num)) return { text: 'печатает...', cls: 'typ' };
+  const arr = msgs[num];
+  if (!arr || !arr.length) return { text: statusText(num), cls: '' };
   const m = arr[arr.length - 1];
-  return { text: (m.from === 'me' ? 'Ты: ' : '') + m.text, miss: m.sys && /Пропущенный/.test(m.text) };
+  return { text: (m.from === 'me' ? 'Ты: ' : '') + m.text, cls: m.sys && /Пропущенный/.test(m.text) ? 'miss' : '' };
 }
 function renderContacts() {
   const q = $('search').value.trim().toLowerCase();
@@ -751,15 +1147,11 @@ function renderContacts() {
     .filter(n => contacts[n].saved || (msgs[n] && msgs[n].length))
     .filter(n => !q || dname(n).toLowerCase().includes(q) || n.includes(q))
     .sort((a, b) => (contacts[b].last || 0) - (contacts[a].last || 0) || dname(a).localeCompare(dname(b)));
-  if (!list.length) {
-    $('cList').innerHTML = `<div class="empty">${q ? 'Ничего не найдено' : 'Пока нет контактов.<br>Нажми + и добавь номер друга.'}</div>`;
-    return;
-  }
+  if (!list.length) { $('cList').innerHTML = `<div class="empty">${q ? 'Ничего не найдено' : 'Пока нет контактов.<br>Нажми + и добавь номер друга.'}</div>`; return; }
   $('cList').innerHTML = list.map(n => {
     const c = contacts[n], pv = lastPreview(n);
-    const name = dname(n) + (c.saved ? '' : ' · не в контактах');
-    return `<div class="row" data-open="${esc(n)}">${avHtml(n)}
-      <div class="rb"><div class="rn">${esc(name)}</div><div class="rs${pv.miss ? ' miss' : ''}">${esc(pv.text)}</div></div>
+    return `<div class="row" data-open="${esc(n)}">${avHtml(n, openConn(n) ? 'online' : '')}
+      <div class="rb"><div class="rn">${esc(dname(n))}${c.saved ? '' : ' <span class="rs">· не в контактах</span>'}</div><div class="rs ${pv.cls}">${esc(pv.text)}</div></div>
       <div class="rt">${c.last ? esc(fmtTime(c.last)) : ''}${c.unread ? `<span class="badge">${c.unread}</span>` : ''}</div>
       <button class="ib" data-call="${esc(n)}" aria-label="Позвонить">${ic('phone')}</button></div>`;
   }).join('');
@@ -770,9 +1162,10 @@ function renderHistory() {
   $('hList').innerHTML = calls.map(h => {
     const miss = h.dir === 'in' && h.res === 'missed';
     const label = RES[h.res] ? RES[h.res](h.dir) : h.res;
+    const name = dname(h.num) + (h.others && h.others.length ? ' и еще ' + h.others.length : '');
     return `<div class="row" data-open="${esc(h.num)}">${avHtml(h.num)}
-      <div class="rb"><div class="rn">${esc(dname(h.num))}</div>
-      <div class="rs${miss ? ' miss' : ''}" style="display:flex;align-items:center;gap:4px">${ic(h.dir === 'in' ? 'in' : 'out').replace('class="i"', 'class="i" style="width:15px;height:15px"')}${esc(label)}${h.dur ? ' · ' + fmtDur(h.dur) : ''}</div></div>
+      <div class="rb"><div class="rn">${esc(name)}</div>
+      <div class="rs${miss ? ' miss' : ''}" style="display:flex;align-items:center;gap:4px">${ic(h.dir === 'in' ? 'in' : 'out', 'width:15px;height:15px')}${esc(label)}${h.dur ? ' · ' + fmtDur(h.dur) : ''}</div></div>
       <div class="rt">${esc(fmtTime(h.ts))}</div>
       <button class="ib" data-call="${esc(h.num)}" aria-label="Позвонить">${ic('phone')}</button></div>`;
   }).join('');
@@ -801,41 +1194,46 @@ function renderProfile() {
   const perm = window.Notification ? Notification.permission : 'denied';
   $('pNotif').textContent = perm === 'granted' ? 'Уведомления включены' : perm === 'denied' ? 'Уведомления недоступны' : 'Включить уведомления';
   $('pNotif').disabled = perm !== 'default';
+  $('pPush').classList.toggle('on', !!me.push);
+  $('pPushInfo').hidden = !me.push;
+  $('pTopic').textContent = me.topic;
+  $('pSub').href = 'ntfy://ntfy.sh/' + me.topic;
 }
 function renderBadges() {
   const unread = Object.values(contacts).reduce((s, c) => s + (c.unread || 0), 0);
   $('unreadBadge').hidden = !unread; $('unreadBadge').textContent = unread;
   const miss = calls.filter(h => h.dir === 'in' && h.res === 'missed' && h.ts > seenMissed).length;
   $('missBadge').hidden = !miss || view === 'history'; $('missBadge').textContent = miss;
+  try { if (navigator.setAppBadge) (unread + miss ? navigator.setAppBadge(unread + miss) : navigator.clearAppBadge()); } catch (e) {}
 }
 function renderChat() {
   const num = openNum; if (!num) return;
   const c = touch(num);
-  avatar($('chAv'), num);
+  avatar($('chAv'), num); $('chAv').classList.toggle('online', !!openConn(num));
   $('chName').textContent = dname(num);
-  $('chSub').textContent = '№ ' + num + (c.name && c.nick && c.nick !== c.name ? ' · ' + c.nick : '');
+  $('chSub').textContent = statusText(num);
+  $('chSub').className = 'rs' + (isTyping(num) ? ' typ' : '');
   $('chUnsaved').hidden = !!c.saved;
   const box = $('msgs');
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   const arr = msgs[num] || [];
-  const ST = { wait: '…', sent: '✓', ok: '✓✓', fail: 'Не доставлено, нажми для повтора' };
+  const ST = { wait: '…', sent: '✓', push: '✓', ok: '✓✓', fail: '· не доставлено, нажми' };
   box.innerHTML = arr.length ? arr.map(m => {
     if (m.sys) return `<div class="m sys">${esc(m.text)} · ${esc(fmtTime(m.ts))}</div>`;
-    const t = p2(new Date(m.ts).getHours()) + ':' + p2(new Date(m.ts).getMinutes());
+    const q = m.reply ? `<div class="q" data-goto="${esc(m.reply.id)}"><b>${esc(m.reply.who === 'me' ? 'Ты' : dname(m.reply.who))}</b>${esc(m.reply.text)}</div>` : '';
     const st = m.from === 'me' ? ' ' + (ST[m.st] || '') : '';
-    return `<div class="m ${m.from}${m.st === 'fail' ? ' fail' : ''}">${esc(m.text)}<div class="mt"${m.st === 'fail' ? ` data-retry="${esc(m.id)}"` : ''}>${t}${esc(st)}</div></div>`;
+    return `<div class="m ${m.from}${m.st === 'fail' ? ' fail' : ''}" data-mid="${esc(m.id)}">${q}${esc(m.text)}<div class="mt">${m.edited ? 'изменено · ' : ''}${hm(new Date(m.ts))}${esc(st)}</div></div>`;
   }).join('') : '<div class="empty">Сообщений пока нет</div>';
   if (atBottom || box.dataset.num !== num) box.scrollTop = box.scrollHeight;
   box.dataset.num = num;
-  $('chCall').disabled = !!cur;
 }
 function renderAll() {
   renderContacts(); renderHistory(); renderBadges();
   if (openNum) renderChat();
-  if (cur && !$('call').hidden) $('cName').textContent = dname(cur.num);
+  if (cur) renderCall();
 }
 
-// ---------- навигация ----------
+// ================= навигация =================
 function setView(v) {
   view = v;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
@@ -846,15 +1244,16 @@ function setView(v) {
   renderBadges();
 }
 function openChat(num) {
-  openNum = num;
+  openNum = num; clearCtx();
   const c = touch(num); c.unread = 0; saveC();
   $('chat').hidden = false; $('msgs').dataset.num = '';
-  renderChat(); renderAll();
+  renderAll();
+  getConn(num).catch(() => {});
 }
-function closeChat() { openNum = null; $('chat').hidden = true; renderAll(); }
+function closeChat() { clearCtx(); openNum = null; $('chat').hidden = true; renderAll(); }
 function autoGrow() { const t = $('msgInp'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; }
 
-// ---------- модалка контакта ----------
+// контакт
 let editNum = null, delArm = false;
 function openModal(num, presetNum) {
   editNum = num || null; delArm = false;
@@ -887,18 +1286,42 @@ function deleteContact() {
   if (openNum === num) closeChat();
   renderAll(); toast('Контакт удален');
 }
+function openAddSheet() {
+  if (!cur) return;
+  const list = Object.keys(contacts).filter(n => contacts[n].saved && !cur.peers[n] && n !== me.num)
+    .sort((a, b) => (openConn(b) ? 1 : 0) - (openConn(a) ? 1 : 0) || dname(a).localeCompare(dname(b)));
+  $('addList').innerHTML = list.length ? list.map(n => `<div class="row" data-addcall="${esc(n)}">${avHtml(n, openConn(n) ? 'online' : '')}<div class="rb"><div class="rn">${esc(dname(n))}</div><div class="rs">${esc(statusText(n))}</div></div></div>`).join('')
+    : '<div class="empty">Нет контактов для добавления</div>';
+  $('addSheet').hidden = false;
+}
 
-// ---------- события ----------
+// ================= события =================
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => setView(t.dataset.v));
 $('search').oninput = renderContacts;
 $('addBtn').onclick = () => openModal();
 document.addEventListener('click', e => {
   const call = e.target.closest('[data-call]');
   if (call) { e.stopPropagation(); startCall(call.dataset.call); return; }
+  const add = e.target.closest('[data-addcall]');
+  if (add) { $('addSheet').hidden = true; addToCall(add.dataset.addcall); return; }
   const open = e.target.closest('[data-open]');
   if (open) { openChat(open.dataset.open); return; }
-  const retry = e.target.closest('[data-retry]');
-  if (retry && openNum) { const m = (msgs[openNum] || []).find(x => x.id === retry.dataset.retry); if (m) deliver(openNum, m); return; }
+  const go = e.target.closest('[data-goto]');
+  if (go) {
+    const el = document.querySelector(`[data-mid="${CSS.escape(go.dataset.goto)}"]`);
+    if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 1200); }
+    return;
+  }
+  const mEl = e.target.closest('[data-mid]');
+  if (mEl && openNum) {
+    const m = (msgs[openNum] || []).find(x => x.id === mEl.dataset.mid);
+    if (!m) return;
+    if (m.st === 'fail') { deliver(openNum, m); return; }
+    sheetMsg = m;
+    $('aEdit').hidden = m.from !== 'me';
+    $('msgSheet').hidden = false;
+    return;
+  }
   const del = e.target.closest('[data-delrec]');
   if (del) {
     if (del.dataset.arm !== '1') { del.dataset.arm = '1'; toast('Нажми еще раз, чтобы удалить запись'); setTimeout(() => { del.dataset.arm = ''; }, 3000); return; }
@@ -907,6 +1330,12 @@ document.addEventListener('click', e => {
     db.del(id).catch(() => {}).finally(renderRecords);
   }
 });
+$('aReply').onclick = () => { $('msgSheet').hidden = true; if (sheetMsg) setCtx('reply', sheetMsg); };
+$('aEdit').onclick = () => { $('msgSheet').hidden = true; if (sheetMsg) setCtx('edit', sheetMsg); };
+$('aCopy').onclick = () => { $('msgSheet').hidden = true; if (sheetMsg) copyText(sheetMsg.text, 'Скопировано'); };
+['msgSheet', 'addSheet', 'modal'].forEach(id => { $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).hidden = true; }); });
+$('ctxClose').onclick = clearCtx;
+
 let clearArm = false;
 $('hClear').onclick = () => {
   if (!clearArm) { clearArm = true; $('hClear').textContent = 'Нажми еще раз'; setTimeout(() => { clearArm = false; $('hClear').textContent = 'Очистить историю'; }, 3000); return; }
@@ -917,56 +1346,77 @@ $('chCall').onclick = () => openNum && startCall(openNum);
 $('chEdit').onclick = () => openNum && openModal(openNum);
 $('chSave').onclick = () => openNum && openModal(openNum);
 $('msgSend').onclick = sendText;
-$('msgInp').addEventListener('input', autoGrow);
+$('msgInp').addEventListener('input', () => {
+  autoGrow();
+  if (openNum && !editMsg && $('msgInp').value.trim() && Date.now() - lastTypingSent > 2500) { lastTypingSent = Date.now(); send(openNum, { t: 'typing' }); }
+});
 $('msgInp').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { e.preventDefault(); sendText(); } });
 $('inAccept').onclick = acceptCall;
 $('inDecline').onclick = declineCall;
-$('cHang').onclick = () => finishCall('cancel');
+$('cHang').onclick = hangUp;
 $('cMute').onclick = toggleMute;
+$('cSpk').onclick = cycleOutput;
 $('cRec').onclick = () => (rec.active ? stopRec() : startRec());
-$('cChat').onclick = () => { if (cur) { const n = cur.num; minimizeCall(); openChat(n); } };
+$('cAdd').onclick = openAddSheet;
+$('cChat').onclick = () => { if (cur) { const n = cur.main; minimizeCall(); openChat(n); } };
 $('activeBar').onclick = () => { if (cur) { $('call').hidden = false; $('activeBar').hidden = true; } };
 $('mSave').onclick = saveModal;
 $('mCancel').onclick = () => { $('modal').hidden = true; };
 $('mDel').onclick = deleteContact;
-$('modal').onclick = e => { if (e.target === $('modal')) $('modal').hidden = true; };
 $('mNum').oninput = () => { $('mNum').value = $('mNum').value.replace(/\D/g, '').slice(0, 6); };
 
-function copyText(t, ok) {
-  try { navigator.clipboard.writeText(t).then(() => toast(ok), () => toast(t)); } catch (e) { toast(t); }
-}
 $('myNumBtn').onclick = () => copyText(me.num, 'Номер скопирован');
 $('pCopy').onclick = () => copyText(me.num, 'Номер скопирован');
-$('pLink').onclick = () => copyText(location.origin + location.pathname + '#add-' + me.num, 'Ссылка скопирована. Отправь ее другу');
+$('pLink').onclick = () => copyText(SITE + '#add-' + me.num, 'Ссылка скопирована. Отправь ее другу');
 $('pName').addEventListener('change', () => {
-  me.name = $('pName').value.trim().slice(0, 40); LS.set('zv_me', me);
-  Object.keys(conns).forEach(n => send(n, { t: 'hello', name: me.name }));
+  me.name = $('pName').value.trim().slice(0, 40); saveMe();
+  Object.keys(conns).forEach(n => send(n, hello()));
   toast('Имя сохранено');
 });
 $('pNotif').onclick = () => { try { Notification.requestPermission().then(renderProfile); } catch (e) {} };
+$('pInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $('pInstall').hidden = true; };
+$('pPush').onclick = () => {
+  me.push = !me.push; saveMe(); renderProfile();
+  Object.keys(conns).forEach(n => send(n, hello()));
+  if (me.push) { startNtfy(); toast('Включено. Выполни шаги ниже'); } else if (es) { es.close(); es = null; }
+};
+$('pTopicCopy').onclick = () => copyText(me.topic, 'Тема скопирована');
 let newArm = false;
 $('pNew').onclick = () => {
   if (cur) { toast('Сначала заверши звонок'); return; }
   if (!newArm) { newArm = true; $('pNew').textContent = 'Нажми еще раз'; setTimeout(() => { newArm = false; $('pNew').textContent = 'Сменить номер'; }, 3000); return; }
   newArm = false; $('pNew').textContent = 'Сменить номер';
-  me.num = rnd(); LS.set('zv_me', me); renderProfile(); initPeer(); toast('Новый номер: ' + me.num);
+  me.num = rnd(); me.topic = 'zv-' + me.num + '-' + rndStr(12); me.since = ''; saveMe();
+  renderProfile(); initPeer(); startNtfy(); toast('Новый номер: ' + me.num);
 };
 
 function checkHash() {
-  const m = location.hash.match(/^#add-(\d{6})$/);
-  if (!m) return;
-  history.replaceState(null, '', location.pathname);
-  if (m[1] === me.num) return;
-  if (contacts[m[1]] && contacts[m[1]].saved) openChat(m[1]); else openModal(null, m[1]);
+  const h = location.hash;
+  if (!h || h === '#') return;
+  const add = h.match(/^#add-(\d{6})$/);
+  const zv = h.match(/^#zv=([\w-]+)$/);
+  if (add || zv) history.replaceState(null, '', location.pathname);
+  if (add) {
+    const n = add[1]; if (n === me.num) return;
+    if (contacts[n] && contacts[n].saved) openChat(n); else openModal(null, n);
+  } else if (zv) {
+    let d; try { d = dec(zv[1]); } catch (e) { return; }
+    const n = String(d.f || ''); if (!/^\d{6}$/.test(n)) return;
+    const c = touch(n, d.n); if (d.tp) c.topic = d.tp; saveC();
+    if (d.t === 'call') { toast('Подключаюсь к звонку от ' + dname(n) + '...'); if (!online) initPeer(); }
+    else openChat(n);
+  }
 }
 window.addEventListener('hashchange', checkHash);
 window.addEventListener('beforeunload', e => { if (cur) { e.preventDefault(); e.returnValue = ''; } });
-setInterval(() => { if (view === 'contacts' || view === 'history') renderAll(); }, 60000);
+setInterval(() => { if (!cur) renderAll(); }, 30000);
 
-// ---------- старт ----------
+// ================= старт =================
 renderProfile(); renderAll(); checkHash();
 if (!window.isSecureContext) toast('Открой страницу по https, иначе микрофон не заработает');
 initPeer();
+startNtfy();
+if (window.ZV_PEER) window.__zv = { get cur() { return cur; }, msgs: () => msgs };
 }
 </script>
 </body>
